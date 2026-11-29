@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Resale Studio</title>
+    <meta name="description" content="Preparar y publicar prendas de moda circular en tandas, desde el celular." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
+    <script>
+      // Aplica tema y contraste guardados antes de pintar, para evitar un destello.
+      try {
+        const a = JSON.parse(localStorage.getItem('resale-apariencia') || '{}');
+        const r = document.documentElement;
+        if (a.tema === 'claro') r.dataset.theme = 'light';
+        if (a.tema === 'oscuro') r.dataset.theme = 'dark';
+        if (a.contraste && a.contraste !== 'standard') r.dataset.contrast = a.contraste;
+      } catch {}
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido" data-saltar>Ir al contenido</a>
+    <div class="marco">
+      <nav class="nav" aria-label="Principal">
+        <p class="nav__marca" aria-hidden="true">Resale Studio</p>
+        <ul class="nav__lista">
+          <li><a class="nav__destino" href="#/tanda" data-destino="tanda"><span class="nav__indicador" data-icono="checkroom"></span><span class="nav__texto">Tanda</span></a></li>
+          <li><a class="nav__destino" href="#/inventario" data-destino="inventario"><span class="nav__indicador" data-icono="inventory_2"></span><span class="nav__texto">Inventario</span></a></li>
+          <li><a class="nav__destino" href="#/contactos" data-destino="contactos"><span class="nav__indicador" data-icono="group"></span><span class="nav__texto">Contactos</span></a></li>
+          <li><a class="nav__destino" href="#/mas" data-destino="mas"><span class="nav__indicador" data-icono="more_horiz"></span><span class="nav__texto">Más</span></a></li>
+        </ul>
+      </nav>
+      <main id="contenido" class="contenido" tabindex="-1">
+        <p class="cargando-app">Abriendo Resale Studio…</p>
+      </main>
+    </div>
+    <div id="avisos" class="avisos" aria-live="polite" aria-atomic="false"></div>
+    <noscript>Resale Studio necesita JavaScript activado para funcionar.</noscript>
+  </body>
+</html>

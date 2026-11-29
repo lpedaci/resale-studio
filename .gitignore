@@ -1,0 +1,16 @@
+node_modules/
+dist/
+# Set de fotos de prueba: no se sube al repositorio público (brief, sección 6.3).
+test/fotos/
+# Salidas de la verificación
+test/capturas/
+test/capturas-carga/
+test/resultados/
+*.log
+.DS_Store
+Thumbs.db
+# Copia de Tesseract (worker, motor e idiomas) que genera scripts/copiar-tesseract.mjs
+public/tesseract/
+
+# Material privado: brief con datos de la vendedora, guía de arranque y sus capturas. Nunca se sube.
+privado/
