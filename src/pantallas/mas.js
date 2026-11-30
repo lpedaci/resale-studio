@@ -3,6 +3,7 @@
 
 import { esc, boton, filaAcciones, grupoConectado, itemLista, estadoVacio, progresoLineal, indicadorCarga } from '../ui/componentes.js';
 import { encabezado } from '../ui/pagina.js';
+import { SECCIONES_MAS } from '../secciones-mas.js';
 import { icono } from '../ui/iconos.js';
 import { abrirDialogo, confirmar } from '../ui/dialogo.js';
 import { avisar } from '../ui/snackbar.js';
@@ -15,45 +16,46 @@ import { nombreTanda } from '../prendas.js';
 import { cargarDatosEjemplo, borrarDatosEjemplo, hayDatosDeEjemplo } from '../ejemplo/cargar.js';
 import { CREDITOS } from '../ejemplo/creditos.js';
 
-const SECCIONES = [
-  { id: 'resumen', titulo: 'Resumen', detalle: 'Ventas del mes y prendas disponibles', icono: 'bar_chart' },
-  { id: 'ajustes', titulo: 'Ajustes', detalle: 'Tema, contraste y formato de precio', icono: 'settings' },
-  { id: 'copia', titulo: 'Copia de seguridad', detalle: 'Exportar e importar todos los datos', icono: 'backup' },
-  { id: 'ejemplo', titulo: 'Datos de ejemplo', detalle: 'Prendas y contactos inventados para probar la app', icono: 'inventory' },
-  { id: 'almacenamiento', titulo: 'Almacenamiento', detalle: 'Espacio usado en este dispositivo', icono: 'storage' },
-  { id: 'ayuda', titulo: 'Ayuda', detalle: 'Cómo funciona la app y tus datos', icono: 'help' },
-];
+const SECCIONES = SECCIONES_MAS;
 
 export async function pantallaMas(main, id) {
   const sec = SECCIONES.find((s) => s.id === id);
-  const ultimaCopia = await leerMeta('ultimaCopia');
 
-  main.innerHTML = `<div class="lista-detalle${id ? ' lista-detalle--con-detalle' : ''}">
-    <section class="lista-detalle__lista" aria-labelledby="titulo-mas">
-      ${encabezado({ titulo: 'Más', id: 'titulo-mas' })}
+  if (!sec) {
+    const ultimaCopia = await leerMeta('ultimaCopia');
+    const est = await estadoAlmacenamiento();
+    const vieja = !ultimaCopia || Date.now() - new Date(ultimaCopia).getTime() > 30 * 864e5;
+    const nPrendas = await contar('prendas');
+    const nFotos = await contar('fotos');
+    main.innerHTML = `<div class="pantalla">
+      ${encabezado({ titulo: 'Más' })}
       <div class="pagina">
-        <ul class="lista" role="list">
-          ${SECCIONES.map((s) =>
-            itemLista({
-              icono: s.icono,
-              titulo: s.titulo,
-              detalle: s.id === 'copia' ? (ultimaCopia ? `Última copia: ${formatearFecha(ultimaCopia)}` : 'Todavía no hiciste ninguna copia') : s.detalle,
-              href: `#/mas/${s.id}`,
-              actual: s.id === id,
-            }),
-          ).join('')}
-        </ul>
+        <section class="panel" aria-labelledby="tit-datos">
+          <div class="fila-ficha"><span class="ficha ficha--info">${icono('mobile')}</span><div>
+            <h2 class="panel__titulo" id="tit-datos">Tus datos están en este dispositivo</h2>
+            <p class="panel__sub">${nPrendas} prendas · ${nFotos} fotos · ${esc(formatearBytes(est.usado))}</p></div></div>
+          <div class="aviso-linea${vieja ? ' aviso-linea--atencion' : ''}">
+            <span>${icono(vieja ? 'warning' : 'check_circle', { relleno: true })}${esc(ultimaCopia ? `Última copia: ${formatearFecha(ultimaCopia)}` : 'Todavía no hiciste ninguna copia')}</span>
+            ${filaAcciones([boton({ texto: 'Hacer copia', variante: 'oscuro', href: '#/mas/copia' })], { etiqueta: 'Copia de seguridad' })}
+          </div>
+        </section>
+        <section class="panel panel--lista solo-celular-lista" aria-label="Secciones">
+          <ul class="lista lista--plana" role="list">
+            ${SECCIONES.map(
+              (s) => `<li><a class="item-lista" href="#/mas/${s.id}"><span class="ficha ficha--${s.familia}">${icono(s.icono)}</span>
+                <span class="item-lista__textos"><span class="item-lista__titulo">${esc(s.titulo)}</span><span class="item-lista__detalle">${esc(s.detalle)}</span></span>${icono('chevron_right', { clase: 'item-lista__chevron' })}</a></li>`,
+            ).join('')}
+          </ul>
+        </section>
       </div>
-    </section>
-    <section class="lista-detalle__detalle" aria-label="Sección elegida">
-      ${sec ? encabezado({ titulo: sec.titulo, volver: '#/mas', soloAngosto: true, nivel: 2, foco: true }) : ''}
-      <div class="pagina" id="seccion-mas">${
-        sec ? `<p class="cargando">${indicadorCarga()}<span>Cargando…</span></p>` : estadoVacio({ icono: 'more_horiz', titulo: 'Elegí una sección', texto: 'Desde acá manejás los ajustes, la copia de seguridad y el espacio del dispositivo.' })
-      }</div>
-    </section>
-  </div>`;
+    </div>`;
+    return;
+  }
 
-  if (!sec) return;
+  main.innerHTML = `<div class="pantalla">
+    ${encabezado({ titulo: sec.titulo, subtitulo: 'Más', volver: '#/mas' })}
+    <div class="pagina" id="seccion-mas"><p class="cargando">${indicadorCarga()}<span>Cargando…</span></p></div>
+  </div>`;
   const cont = main.querySelector('#seccion-mas');
   await { resumen, ajustes, copia, ejemplo, almacenamiento, ayuda }[sec.id](cont);
 }
@@ -72,11 +74,11 @@ async function resumen(cont) {
   const viejas = disponibles.filter((p) => Date.now() - new Date(p.creadaEl).getTime() > 30 * 864e5);
 
   cont.innerHTML = `
-    <ul class="metricas" role="list">
-      <li class="metrica"><span class="metrica__valor">${delMes.length}</span><span class="metrica__texto">vendidas este mes</span></li>
-      <li class="metrica"><span class="metrica__valor">${esc(formatearPrecio(total))}</span><span class="metrica__texto">total vendido este mes</span></li>
-      <li class="metrica"><span class="metrica__valor">${disponibles.length}</span><span class="metrica__texto">disponibles</span></li>
-      <li class="metrica"><span class="metrica__valor">${viejas.length}</span><span class="metrica__texto">disponibles hace más de 30 días</span></li>
+    <ul class="metricas-k" role="list">
+      <li class="metrica-k"><span class="metrica-k__valor">${delMes.length}</span><span class="metrica-k__texto">vendidas este mes</span></li>
+      <li class="metrica-k"><span class="metrica-k__valor">${esc(formatearPrecio(total))}</span><span class="metrica-k__texto">total vendido este mes</span></li>
+      <li class="metrica-k"><span class="metrica-k__valor">${disponibles.length}</span><span class="metrica-k__texto">disponibles</span></li>
+      <li class="metrica-k"><span class="metrica-k__valor">${viejas.length}</span><span class="metrica-k__texto">disponibles hace más de 30 días</span></li>
     </ul>
     <div id="resumen-tiempo"></div>`;
   await resumenTiempo(cont.querySelector('#resumen-tiempo'));
@@ -90,9 +92,9 @@ async function resumenTiempo(cont) {
     <h2 class="titulo-seccion">Tiempo por prenda</h2>
     ${
       t.prendas
-        ? `<ul class="metricas" role="list">
-            <li class="metrica"><span class="metrica__valor">${String(t.promedio).replace('.', ',')}</span><span class="metrica__texto">minutos activos por prenda, en promedio</span></li>
-            <li class="metrica"><span class="metrica__valor">${t.prendas}</span><span class="metrica__texto">prendas medidas</span></li>
+        ? `<ul class="metricas-k" role="list">
+            <li class="metrica-k"><span class="metrica-k__valor">${String(t.promedio).replace('.', ',')}</span><span class="metrica-k__texto">minutos activos por prenda, en promedio</span></li>
+            <li class="metrica-k"><span class="metrica-k__valor">${t.prendas}</span><span class="metrica-k__texto">prendas medidas</span></li>
           </ul>
           <dl class="datos">${t.porTanda
             .map(

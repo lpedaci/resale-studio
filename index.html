@@ -24,14 +24,16 @@
     <a class="saltar" href="#contenido" data-saltar>Ir al contenido</a>
     <div class="marco">
       <nav class="nav" aria-label="Principal">
-        <p class="nav__marca" aria-hidden="true">Resale Studio</p>
+        <span class="nav__marca"><svg class="nav__logo" role="img" aria-label="Resale Studio" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">  <rect width="512" height="512" rx="128" fill="#F2A7C3"/>  <g transform="translate(256 256) scale(1) translate(-256 -270)" fill="none" stroke="#0C1D33" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">    <path d="M256 236 L106 350 Q90 364 112 372 H400 Q422 364 406 350 Z"/>    <path d="M256 236 V226 A56 56 0 1 0 204 190"/>    <path d="M176 182 L208 204 L220 168"/>  </g></svg></span>
         <ul class="nav__lista">
-          <li><a class="nav__destino" href="#/tanda" data-destino="tanda"><span class="nav__indicador" data-icono="checkroom"></span><span class="nav__texto">Tanda</span></a></li>
-          <li><a class="nav__destino" href="#/inventario" data-destino="inventario"><span class="nav__indicador" data-icono="inventory_2"></span><span class="nav__texto">Inventario</span></a></li>
-          <li><a class="nav__destino" href="#/contactos" data-destino="contactos"><span class="nav__indicador" data-icono="group"></span><span class="nav__texto">Contactos</span></a></li>
-          <li><a class="nav__destino" href="#/mas" data-destino="mas"><span class="nav__indicador" data-icono="more_horiz"></span><span class="nav__texto">Más</span></a></li>
+          <li><a class="nav__destino" href="#/inicio" data-destino="inicio"><span class="nav__indicador" data-icono="space_dashboard"></span><span class="nav__texto">Inicio</span></a></li>
+          <li><a class="nav__destino" href="#/tanda" data-destino="tanda"><span class="nav__indicador" data-icono="stacks"></span><span class="nav__texto">Tanda</span></a></li>
+          <li><a class="nav__destino" href="#/inventario" data-destino="inventario"><span class="nav__indicador" data-icono="checkroom"></span><span class="nav__texto">Inventario</span></a></li>
+          <li><a class="nav__destino" href="#/contactos" data-destino="contactos"><span class="nav__indicador" data-icono="contacts"></span><span class="nav__texto">Contactos</span><span class="nav__contador" id="contador-consultas" hidden></span></a></li>
+          <li class="nav__ultimo"><a class="nav__destino" href="#/mas" data-destino="mas"><span class="nav__indicador" data-icono="menu"></span><span class="nav__texto">Más</span></a></li>
         </ul>
       </nav>
+      <aside class="contexto" id="contexto" aria-label="Lista de la sección"></aside>
       <main id="contenido" class="contenido" tabindex="-1">
         <p class="cargando-app">Abriendo Resale Studio…</p>
       </main>

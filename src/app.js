@@ -1,7 +1,9 @@
 // Enrutamiento por hash (funciona en GitHub Pages sin configurar el servidor) y marco de la app.
 
 import { icono } from './ui/iconos.js';
+import { pantallaInicio } from './pantallas/inicio.js';
 import { pantallaTanda } from './pantallas/tanda.js';
+import { dibujarContexto } from './ui/contexto.js';
 import { pantallaCargar } from './pantallas/cargar.js';
 import { pantallaInventario } from './pantallas/inventario.js';
 import { pantallaContactos } from './pantallas/contactos.js';
@@ -11,6 +13,7 @@ import { cargaEnCurso } from './prendas.js';
 import { obtener } from './db.js';
 
 const RUTAS = [
+  { patron: /^\/inicio$/, destino: 'inicio', pantalla: pantallaInicio },
   { patron: /^\/tanda$/, destino: 'tanda', pantalla: pantallaTanda },
   { patron: /^\/cargar(?:\/([\w-]+)\/(foto|etiqueta|extras|datos|revision))?$/, destino: 'tanda', pantalla: pantallaCargar },
   { patron: /^\/pendientes$/, destino: 'tanda', pantalla: pantallaPendientes },
@@ -18,7 +21,7 @@ const RUTAS = [
   { patron: /^\/contactos(?:\/([\w-]+))?$/, destino: 'contactos', pantalla: pantallaContactos },
   { patron: /^\/mas(?:\/([\w-]+))?$/, destino: 'mas', pantalla: pantallaMas },
 ];
-const RUTA_INICIAL = '/tanda';
+const RUTA_INICIAL = '/inicio';
 
 const main = () => document.getElementById('contenido');
 let limpiar = null;
@@ -105,6 +108,8 @@ async function mostrarRuta(opciones = {}) {
     el.innerHTML = `<div class="pagina"><p class="error-app">No se pudo abrir esta pantalla. Volvé a intentar o andá a otra sección.</p></div>`;
   }
 
+  // Panel de contexto (desde 900 px): la lista de la sección, al lado del riel.
+  dibujarContexto(r.destino, params).catch((err) => console.error(err));
   const titulo = (el.querySelector('[data-foco]') ?? el.querySelector('h1'))?.textContent?.trim();
   document.title = titulo && titulo !== 'Resale Studio' ? `${titulo} | Resale Studio` : 'Resale Studio';
   // Si la pantalla ya puso el foco en algo a propósito (por ejemplo, el dato que falta), se respeta.

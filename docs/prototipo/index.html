@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resale Studio · prototipo de la nueva interfaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<style>
+:root{
+  /* Superficies sin blanco puro (pensado para sensibilidad a la luz): azul hielo apagado. */
+  --canvas:#E3E9F0; --panel:#F2F5F9; --ctx:#EBF0F5; --borde:#D5DEE8; --borde-campo:#7B8BA0;
+  --texto:#1E3048; --texto2:#4F6075;
+  /* Riel: el azul llevado a su tono más oscuro. */
+  --noche:#0C1D33; --noche2:#18304E; --noche-texto:#D3DEEA; --noche-texto2:#93A7BE;
+  /* Acción en azul; el rosado es el "pop" suave. */
+  --cereza:#24548E; --cereza-osc:#1A416F; --pop:#F2A7C3; --rosa:#F7E1EA; --rosa-texto:#8E2F5E;
+  /* Familias por tipo de dato: misma claridad, matices pensados junto al azul. */
+  --salvia:#DDEFEC; --salvia-t:#1B5F5B;      /* disponible, lista (aguamarina) */
+  --durazno:#E3E6F8; --durazno-t:#3A4594;    /* reservada (pervinca) */
+  --manteca:#F5EBDA; --manteca-t:#6A4A12;    /* atención (arena) */
+  --lavanda:#DCE9F7; --lavanda-t:#1E4E85;    /* consultas, contactos (celeste) */
+  --niebla:#E3EAF3; --niebla-t:#2D4F75;      /* información */
+  --rosa:#F8E3EC; --rosa-texto:#8A2F5C;      /* vendida, ventas, destacado */
+}
+*{box-sizing:border-box}
+/* Textura leve: grano fino al 5%, fijo, sin patrón repetitivo marcado (no compite con el contenido). */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.11 0 0 0 0 0.2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+.app,.nav-cel{position:relative;z-index:1}
+html,body{margin:0;background:var(--canvas);color:var(--texto);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+.ti{font-size:20px;line-height:1}
+:focus-visible{outline:2px solid var(--cereza);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Marco: riel oscuro + panel de contexto + contenido */
+.app{display:grid;grid-template-columns:72px 250px minmax(0,1fr);min-height:100vh}
+.riel{background:var(--noche);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0;position:sticky;top:0;height:100vh}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--pop);color:var(--noche);display:grid;place-items:center;margin-bottom:14px}
+/* Ícono de peso 300 (acompaña al texto en 500) y 6 px de aire entre ícono y texto (cerca del 20 % del alto). */
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;white-space:nowrap;
+  font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;font-size:24px;-webkit-font-smoothing:antialiased}
+[aria-current] > .ms{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.r-it{width:64px;min-height:60px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--noche-texto);position:relative;font-size:11px;font-weight:500;letter-spacing:.1px;padding:8px 0}
+.r-it:hover{background:var(--noche2)}
+.r-it[aria-current]{background:var(--pop);color:var(--noche);font-weight:700}
+.r-it .badge-n{position:absolute;top:4px;right:10px;background:var(--pop);color:var(--noche);font-size:10px;font-weight:800;border-radius:999px;padding:0 5px;line-height:16px}
+.r-sep{flex:1}
+.ctx{background:var(--ctx);border-right:1px solid var(--borde);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.ctx h2{font-size:18px;font-weight:800;margin:2px 4px 12px;letter-spacing:-.3px}
+.buscar{display:flex;align-items:center;gap:8px;border:1px solid var(--borde-campo);border-radius:12px;padding:9px 12px;color:var(--texto2);font-size:13.5px;background:var(--panel)}
+.ctx-sec{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--texto2);margin:18px 4px 6px}
+.ctx-it{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;font-size:13.5px;font-weight:600;width:100%;text-align:left}
+.ctx-it:hover{background:var(--canvas)}
+.ctx-it[aria-current]{background:var(--rosa);color:var(--rosa-texto);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rosa-texto) 30%,transparent)}
+.ctx-it .n{margin-left:auto;background:var(--lavanda);color:var(--lavanda-t);border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
+.main{padding:22px 26px 40px;min-width:0}
+
+/* Componentes */
+.barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.barra h1{font-size:28px;font-weight:300;letter-spacing:-.6px;margin:0;flex:1;min-width:200px}
+.barra h1 b{font-weight:800}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;min-height:44px}
+.btn-p{background:var(--cereza);color:var(--panel)}
+.btn-p:hover{background:var(--cereza-osc)}
+.btn-s{background:var(--panel);border:1px solid var(--borde);color:var(--texto)}
+.btn-n{background:var(--noche);color:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--borde);border-radius:20px;padding:16px}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.card-h h3{font-size:15px;font-weight:700;margin:0}
+.card-h p{font-size:12.5px;color:var(--texto2);margin:2px 0 0}
+.ver{font-size:13px;font-weight:700;color:var(--cereza);display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chip{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.6px;margin-top:10px}
+.kpi .l{font-size:13px;color:var(--texto2)}
+.delta{white-space:nowrap;display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 7px;background:var(--salvia);color:var(--salvia-t);margin-left:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #C3CEDB;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--panel);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.tag,.av,.chip,.ctx-it .n,.delta{border:1px solid color-mix(in srgb,currentColor 32%,transparent)}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.seg{display:inline-flex;background:var(--canvas);border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--texto2);min-height:36px}
+.seg button[aria-pressed=true]{background:var(--noche);color:var(--panel)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.pila{display:flex}.pila .av{width:30px;height:30px;border:2px solid var(--panel);margin-left:-8px;font-size:11px}.pila .av:first-child{margin-left:0}
+.foto{border-radius:12px;object-fit:cover;flex:none;background:var(--canvas)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--texto2);padding:9px 8px;background:var(--canvas)}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:10px 8px;border-top:1px dashed #D3DCE6;vertical-align:middle}
+tr:first-child td{border-top:0}
+.prenda-cel{display:flex;align-items:center;gap:10px;font-weight:700}
+.prenda-cel small{display:block;font-weight:500;color:var(--texto2);font-size:12px}
+.feed{display:flex;flex-direction:column;gap:10px}
+.ev{border:1px solid var(--borde);border-radius:16px;padding:12px;background:var(--canvas)}
+.ev-h{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.ev p{margin:8px 0;font-size:13.5px}
+.oscura{background:var(--noche);color:var(--noche-texto);border-color:var(--noche)}
+.oscura .t2{color:var(--noche-texto2)}
+.puntos{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}.puntos span{width:7px;height:7px;border-radius:50%;background:#2A3F5C}.puntos span.on{background:var(--pop)}
+.perfil-h{height:84px;border-radius:16px 16px 0 0;margin:-16px -16px 0;background:linear-gradient(120deg,#12345C,#24548E 55%,#D99BB8)}
+.perfil-av{width:76px;height:76px;border-radius:50%;border:4px solid var(--panel);margin:-38px auto 8px;display:grid;place-items:center;font-size:24px;font-weight:800}
+.barra-prog{height:8px;border-radius:9px;background:var(--canvas);overflow:hidden}.barra-prog span{display:block;height:100%;background:var(--cereza);border-radius:9px}
+.lista-fila{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid #DDE5EE}
+.lista-fila:first-child{border-top:0}
+.chev{color:#6F8094;margin-left:auto}
+.prendas-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.pc{background:var(--panel);border:1px solid var(--borde);border-radius:18px;padding:6px;display:flex;flex-direction:column}
+.pc .img{position:relative}.pc img{width:100%;aspect-ratio:4/5;border-radius:13px;object-fit:cover;display:block;background:var(--canvas)}
+.pc .tag{position:absolute;left:8px;top:8px}
+.pc .cuerpo{padding:10px 6px 6px}
+.pc h4{margin:0;font-size:14.5px}.pc .meta{font-size:12.5px;color:var(--texto2)}.pc .precio{font-size:16px;font-weight:800;color:var(--rosa-texto);margin-top:4px}
+.nota{font-size:12px;color:var(--texto2)}
+/* Embudo de consulta a venta: barras proporcionales con el porcentaje de paso entre etapas. */
+.embudo{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.emb-fila{display:grid;grid-template-columns:96px minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:13px}
+.emb-fila b{text-align:right;font-size:15px}
+.emb-et{display:inline-flex;align-items:center;gap:6px;color:var(--texto2);font-weight:600}
+.emb-et .ti{font-size:16px}
+.emb-barra{height:14px;background:var(--canvas);border-radius:8px;overflow:hidden}
+.emb-barra span{display:block;height:100%;border-radius:8px}
+.emb-paso{margin-left:106px;font-size:11.5px;font-weight:700;color:var(--texto2);display:flex;align-items:center;gap:4px}
+.emb-paso .ti{font-size:13px}
+
+/* Celular */
+.nav-cel{display:none}
+@media (max-width:899px){
+  .app{grid-template-columns:1fr}
+  .riel,.ctx{display:none}
+  .main{padding:16px 14px 104px}
+  .barra h1{font-size:26px}
+  .nav-cel{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:10px;background:var(--noche);border-radius:999px;padding:6px;z-index:5}
+  .nav-cel button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--noche-texto);font-size:10.5px;font-weight:500;border-radius:999px;padding:7px 0;min-height:52px}
+  .nav-cel button[aria-current]{background:var(--pop);color:var(--noche);font-weight:700}
+  .nav-cel .ms{font-size:22px}
+  .solo-escritorio{display:none!important}
+  .g4{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:12px}
+  .kpi .v{font-size:21px}
+}
+@media (min-width:900px){.solo-celular{display:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="riel" aria-label="Secciones">
+    <span class="logo" aria-hidden="true" style="font-weight:800;font-size:14px">RS</span>
+    <div id="riel-items" style="display:flex;flex-direction:column;gap:6px"></div>
+    <span class="r-sep"></span>
+    <button class="r-it" data-ir="mas"><span class="ms" aria-hidden="true">menu</span>Más</button>
+  </nav>
+  <aside class="ctx" id="ctx" aria-label="Lista de la sección"></aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<nav class="nav-cel" id="nav-cel" aria-label="Secciones"></nav>
+
+<script>
+const F = '../../public/ejemplo/';
+const PRENDAS = [
+  { id:'jean', n:'Jean tiro alto', m:"Levi's", t:'28', p:32000, e:'lista', cat:'Mujer', c:2, f:'jean.webp' },
+  { id:'remera', n:'Remera blanca', m:'Cheeky', t:'4 años', p:9000, e:'lista', cat:'Niños', c:1, f:'remera.webp' },
+  { id:'bebe', n:'Conjunto de bebé', m:'', t:'6 meses', p:null, e:'falta', cat:'Niños', c:1, f:'conjunto-bebe.webp' },
+  { id:'campera', n:'Campera bomber', m:'Zara', t:'L', p:45000, e:'disponible', cat:'Hombre', c:5, f:'campera.webp' },
+  { id:'vestido', n:'Vestido floral', m:'Mango', t:'S', p:28000, e:'reservada', cat:'Mujer', c:3, f:'vestido.webp' },
+  { id:'zapas', n:'Zapatillas urbanas', m:'Nike', t:'42', p:60000, e:'vendida', cat:'Hombre', c:2, f:'zapatillas.webp' },
+];
+const CONTACTOS = [
+  { id:'so', n:'Sofía', u:'sofia.ejemplo', ini:'SO', col:['--lavanda','--lavanda-t'], busca:['Mujer','Talle S','Vestidos'], con:3, estado:'Reservó', canal:'instagram' },
+  { id:'ma', n:'Martina', u:'martina.ejemplo', ini:'MA', col:['--salvia','--salvia-t'], busca:['Niños','6 meses'], con:1, estado:'Consultó', canal:'instagram' },
+  { id:'to', n:'Tomás', u:'tomas.ejemplo', ini:'TO', col:['--durazno','--durazno-t'], busca:['Hombre','Talle L'], con:2, estado:'Compró', canal:'whatsapp' },
+];
+const ESTADO = {
+  lista:['Lista','--salvia','--salvia-t','ti-circle-check'], disponible:['Disponible','--salvia','--salvia-t','ti-tag'],
+  reservada:['Reservada','--durazno','--durazno-t','ti-hourglass'], vendida:['Vendida','--rosa','--rosa-texto','ti-shopping-bag'],
+  falta:['Falta precio','--manteca','--manteca-t','ti-alert-triangle'],
+};
+const SECCIONES = [
+  ['inicio','Inicio','space_dashboard'], ['tanda','Tanda','stacks'], ['inventario','Inventario','checkroom'],
+  ['contactos','Contactos','contacts'], ['mas','Más','menu'],
+];
+const precio = (p) => p == null ? '—' : '$' + p.toLocaleString('es-AR');
+const tag = (e) => { const [t,bg,fg,ic] = ESTADO[e]; return `<span class="tag" style="background:var(${bg});color:var(${fg})"><i class="ti ${ic}" style="font-size:14px" aria-hidden="true"></i>${t}</span>`; };
+const pill = (e) => { const [t,,fg] = ESTADO[e]; return `<span class="pill"><span class="dot" style="background:var(${fg})"></span>${t}</span>`; };
+const chip = (ic, bg, fg) => `<span class="chip" style="background:var(${bg});color:var(${fg})"><i class="ti ${ic}" aria-hidden="true"></i></span>`;
+const av = (c, extra='') => `<span class="av" style="background:var(${c.col[0]});color:var(${c.col[1]});${extra}">${c.ini}</span>`;
+const img = (p, w, h) => `<img class="foto" src="${F}${p.f}" alt="" width="${w}" height="${h}" style="width:${w}px;height:${h}px">`;
+
+let seccion = 'inicio', contactoSel = 'so', filtro = 'todas';
+
+function navegacion() {
+  document.getElementById('riel-items').innerHTML = SECCIONES.filter(s => s[0] !== 'mas').map(([id, t, ic]) =>
+    `<button class="r-it" data-ir="${id}" ${seccion===id?'aria-current="page"':''}><span class="ms" aria-hidden="true">${ic}</span>${t}${id==='contactos'?'<span class="badge-n" aria-label="3 consultas abiertas">3</span>':''}</button>`).join('');
+  document.querySelector('.riel [data-ir="mas"]').toggleAttribute('aria-current', seccion==='mas');
+  document.getElementById('nav-cel').innerHTML = SECCIONES.map(([id, t, ic]) =>
+    `<button data-ir="${id}" ${seccion===id?'aria-current="page"':''}><span class="ms" aria-hidden="true">${ic}</span>${t}</button>`).join('');
+}
+
+function contexto() {
+  const ctx = document.getElementById('ctx');
+  if (seccion === 'contactos') {
+    ctx.innerHTML = `<h2>Contactos</h2><div class="buscar"><i class="ti ti-search" aria-hidden="true"></i>Buscar contacto</div>
+      <div class="ctx-sec">Consultas abiertas <i class="ti ti-chevron-up" aria-hidden="true"></i></div>
+      ${CONTACTOS.map(c => `<button class="ctx-it" data-contacto="${c.id}" ${contactoSel===c.id?'aria-current="true"':''}>${av(c,'width:32px;height:32px;font-size:11px')}${c.n}<span class="n">${c.con}</span></button>`).join('')}
+      <div class="ctx-sec">Buscan algo</div>
+      ${['Mujer · Talle S','Niños · 6 meses','Hombre · Talle L'].map(b => `<button class="ctx-it"><i class="ti ti-search" style="color:var(--lavanda-t)" aria-hidden="true"></i>${b}</button>`).join('')}`;
+  } else if (seccion === 'inventario') {
+    ctx.innerHTML = `<h2>Inventario</h2><div class="buscar"><i class="ti ti-search" aria-hidden="true"></i>Buscar prenda</div>
+      <div class="ctx-sec">Categorías</div>
+      ${[['Todas',23,'ti-layout-grid'],['Mujer',11,'ti-woman'],['Hombre',7,'ti-man'],['Niños',5,'ti-baby-carriage']].map(([t,n,ic],i) => `<button class="ctx-it" ${i===0?'aria-current="true"':''}><i class="ti ${ic}" aria-hidden="true"></i>${t}<span class="n">${n}</span></button>`).join('')}
+      <div class="ctx-sec">Para revisar</div>
+      <button class="ctx-it"><i class="ti ti-history" style="color:var(--manteca-t)" aria-hidden="true"></i>Más de 30 días<span class="n" style="background:var(--manteca);color:var(--manteca-t)">1</span></button>`;
+  } else if (seccion === 'mas') {
+    ctx.innerHTML = `<h2>Más</h2>${[['Resumen y tiempos','ti-chart-line','--niebla','--niebla-t'],['Copia de seguridad','ti-file-download','--salvia','--salvia-t'],['Ajustes','ti-adjustments','--lavanda','--lavanda-t'],['Datos de ejemplo','ti-flask','--durazno','--durazno-t'],['Ayuda','ti-help-circle','--rosa','--rosa-texto']].map(([t,ic,bg,fg],i) => `<button class="ctx-it" ${i===0?'aria-current="true"':''}>${chip(ic,bg,fg).replace('class="chip"','class="chip" style="width:30px;height:30px"')}${t}</button>`).join('')}`;
+  } else {
+    const tanda = PRENDAS.slice(0,3);
+    ctx.innerHTML = `<h2>Tanda del domingo</h2><div class="buscar"><i class="ti ti-search" aria-hidden="true"></i>Ir a una prenda</div>
+      <div class="ctx-sec">Prendas de la tanda <span>3 de 5 listas</span></div>
+      ${tanda.map(p => `<button class="ctx-it">${img(p,34,42)}<span>${p.n}<br><span style="font-weight:500;font-size:12px;color:var(--texto2)">${precio(p.p)}</span></span><span style="margin-left:auto">${p.e==='lista'?'<i class="ti ti-circle-check" style="color:var(--salvia-t)" aria-label="Lista"></i>':'<i class="ti ti-alert-triangle" style="color:var(--manteca-t)" aria-label="Falta precio"></i>'}</span></button>`).join('')}
+      <div class="ctx-sec">Atajos</div>
+      <button class="ctx-it"><i class="ti ti-pencil" aria-hidden="true"></i>Completar pendientes<span class="n" style="background:var(--manteca);color:var(--manteca-t)">2</span></button>
+      <button class="ctx-it"><i class="ti ti-share" aria-hidden="true"></i>Cola de publicación</button>`;
+  }
+}
+
+const medidor = (pct, w=150) => {
+  const a = Math.PI * 1.25, r = 52, cx = 70, cy = 70;
+  const ang = (t) => -Math.PI*1.125 + t*Math.PI*1.25;
+  const p = (t) => [cx + r*Math.cos(ang(t)), cy + r*Math.sin(ang(t))];
+  const [x0,y0] = p(0), [x1,y1] = p(1), [xp,yp] = p(pct);
+  return `<svg viewBox="0 0 140 118" width="${w}" role="img" aria-label="Tanda lista al ${Math.round(pct*100)}%">
+    <g fill="none" stroke-linecap="round" stroke-width="8" stroke-dasharray="1 10">
+      <path d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}" stroke="#D3DCE6"/>
+      <path d="M${x0} ${y0} A${r} ${r} 0 ${pct>0.8?1:0} 1 ${xp} ${yp}" stroke="#24548E"/></g>
+    <circle cx="${xp}" cy="${yp}" r="6" fill="#F2F5F9" stroke="#D9578E" stroke-width="3"/>
+    <text x="70" y="74" text-anchor="middle" font-size="26" font-weight="600" fill="#1E3048">${Math.round(pct*100)}%</text>
+    <text x="70" y="92" text-anchor="middle" font-size="10" fill="#4F6075">3 de 5 listas</text></svg>`;
+};
+
+function inicio() {
+  return `<div class="barra"><h1>Buen día. <b>Tu semana</b></h1>
+      <span class="seg solo-escritorio" role="group" aria-label="Período"><button aria-pressed="false">Hoy</button><button aria-pressed="true">Esta semana</button><button aria-pressed="false">Mes</button></span>
+      <button class="btn btn-s solo-escritorio"><i class="ti ti-message-plus" aria-hidden="true"></i>Me consultaron</button>
+      <button class="btn btn-p"><i class="ti ti-camera-plus" aria-hidden="true"></i>Cargar prenda</button></div>
+    <div class="grid g4">
+      ${[['ti-cash','--rosa','--rosa-texto','$214.000','Ventas del mes','↗ 18%'],['ti-shopping-bag','--salvia','--salvia-t','8','Prendas vendidas','↗ 3'],['ti-messages','--lavanda','--lavanda-t','21','Consultas','↗ 6'],['ti-clock','--manteca','--manteca-t','6,2 min','Por prenda cargada','↘ 4 min']].map(([ic,bg,fg,v,l,d]) =>
+        `<div class="card kpi">${chip(ic,bg,fg)}<div class="v">${v}</div><div class="l">${l}<span class="delta">${d}</span></div></div>`).join('')}
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:14px">
+      <div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        ${medidor(0.6)}
+        <div style="flex:1;min-width:150px"><div class="card-h" style="margin:0"><div><h3>Tanda del domingo 6</h3><p>Faltan 2 prendas por completar</p></div></div>
+          <div style="display:flex;margin:12px 0">${PRENDAS.slice(0,3).map((p,i) => img(p,44,56).replace('class="foto"',`class="foto" style="border:3px solid var(--panel);margin-left:${i?-14:0}px;width:44px;height:56px"`)).join('')}</div>
+          <button class="btn btn-n" style="min-height:40px;padding:8px 14px"><i class="ti ti-pencil" aria-hidden="true"></i>Completar</button></div>
+      </div>
+      <div class="card"><div class="card-h"><div><h3>Ventas por semana</h3><p>Últimas 8 semanas</p></div><b style="font-size:20px;font-weight:600">$214.000</b></div>
+        <svg viewBox="0 0 300 110" width="100%" role="img" aria-label="Las ventas suben en las últimas semanas">
+          <g stroke="#D3DCE6" stroke-dasharray="2 4"><line x1="0" y1="25" x2="300" y2="25"/><line x1="0" y1="55" x2="300" y2="55"/><line x1="0" y1="85" x2="300" y2="85"/></g>
+          <path d="M4 84 L44 74 L86 78 L126 62 L168 64 L208 46 L250 41 L292 20 L292 100 L4 100Z" fill="#D4E2F2"/>
+          <path d="M4 84 L44 74 L86 78 L126 62 L168 64 L208 46 L250 41 L292 20" fill="none" stroke="#24548E" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="292" y1="20" x2="292" y2="100" stroke="#24548E" stroke-dasharray="3 3"/><circle cx="292" cy="20" r="6" fill="#F2F5F9" stroke="#D9578E" stroke-width="3"/>
+          <rect x="228" y="0" width="56" height="16" rx="8" fill="#0C1D33"/><text x="256" y="11.5" text-anchor="middle" font-size="9.5" fill="#E8EEF5">$52.000</text></svg></div>
+      <div class="card"><div class="card-h"><div><h3>De consulta a venta</h3><p>Este mes: cuántas consultas terminan en reserva y en venta</p></div><span class="delta" title="Ventas sobre consultas">38% vende</span></div>
+        <div class="embudo" role="list" aria-label="Embudo: 21 consultas, 11 reservas y 8 ventas">
+          <div class="emb-fila" role="listitem"><span class="emb-et"><i class="ti ti-messages" aria-hidden="true"></i>Consultas</span><span class="emb-barra"><span style="width:100%;background:var(--lavanda-t)"></span></span><b>21</b></div>
+          <div class="emb-paso"><i class="ti ti-arrow-down" aria-hidden="true"></i>52% reservó</div>
+          <div class="emb-fila" role="listitem"><span class="emb-et"><i class="ti ti-hourglass" aria-hidden="true"></i>Reservas</span><span class="emb-barra"><span style="width:52%;background:var(--durazno-t)"></span></span><b>11</b></div>
+          <div class="emb-paso"><i class="ti ti-arrow-down" aria-hidden="true"></i>73% compró</div>
+          <div class="emb-fila" role="listitem"><span class="emb-et"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Ventas</span><span class="emb-barra"><span style="width:38%;background:#D9578E"></span></span><b>8</b></div>
+        </div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:14px;align-items:start">
+      <div class="card"><div class="card-h"><div><h3>Actividad reciente</h3><p>Consultas, reservas y ventas</p></div><a class="ver" href="#contactos">Ver todo <i class="ti ti-chevron-right" style="font-size:16px" aria-hidden="true"></i></a></div>
+        <div class="feed">
+          <div class="ev"><div class="ev-h">${av(CONTACTOS[0])}Sofía<span style="margin-left:auto;background:var(--durazno);color:var(--durazno-t)" class="tag">Reserva</span></div><p>Reservó el <b>Vestido floral</b> ($28.000).</p><span class="pill"><i class="ti ti-brand-instagram" style="font-size:14px" aria-hidden="true"></i>Instagram</span> <span class="pill">Hace 12 min</span></div>
+          <div class="ev"><div class="ev-h">${av(CONTACTOS[2])}Tomás<span style="margin-left:auto;background:var(--salvia);color:var(--salvia-t)" class="tag">Venta</span></div><p>Compró las <b>Zapatillas urbanas</b> ($55.000, pagado).</p><span class="pill"><i class="ti ti-brand-whatsapp" style="font-size:14px" aria-hidden="true"></i>WhatsApp</span> <span class="pill">Hace 2 h</span></div>
+        </div></div>
+      <div class="grid">
+        <div class="card oscura"><div style="display:flex;justify-content:space-between;align-items:center"><span class="t2" style="font-size:12.5px">• Prenda más consultada</span><i class="ti ti-flame" style="color:#F2A7C3" aria-hidden="true"></i></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:12px">${img(PRENDAS[3],52,64)}<div><div style="font-size:17px;font-weight:800;color:#E8EEF5">Campera bomber</div><div class="t2" style="font-size:13px">Zara · Talle L · Hombre</div></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span style="font-size:24px;font-weight:600;color:#E8EEF5">5 consultas</span><span class="t2">$45.000</span></div>
+          <div class="puntos" aria-hidden="true">${Array.from({length:20},(_,i)=>`<span class="${i<12?'on':''}"></span>`).join('')}</div></div>
+        <div class="card" style="background:var(--manteca);border-color:#DCC39A"><div style="display:flex;gap:12px;align-items:center">${chip('ti-bell-ringing','--panel','--manteca-t')}<div><b style="color:#4F360A">2 personas buscan algo que tenés</b><div style="font-size:13px;color:var(--manteca-t)">Martina busca niños 6 meses: tenés el Conjunto de bebé.</div></div></div></div>
+      </div>
+    </div>`;
+}
+
+function tanda() {
+  const lista = PRENDAS.slice(0,3);
+  return `<div class="barra"><h1><b>Tanda</b> del domingo 6</h1><button class="btn btn-s"><i class="ti ti-share" aria-hidden="true"></i>Publicar en orden</button><button class="btn btn-p"><i class="ti ti-camera-plus" aria-hidden="true"></i>Cargar prenda</button></div>
+    <div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${medidor(0.6,130)}
+      <div style="flex:1;min-width:200px"><h3 style="margin:0;font-size:18px">3 de 5 prendas listas</h3><p class="nota" style="font-size:13.5px">Completá el precio del Conjunto de bebé y la foto de la remera estampada para publicar el domingo.</p>
+      <div class="barra-prog" style="margin-top:10px"><span style="width:60%"></span></div></div>
+      <span class="seg" role="group" aria-label="Mostrar"><button aria-pressed="true">Todas 5</button><button aria-pressed="false">Listas 3</button><button aria-pressed="false">Pendientes 2</button></span></div>
+    <div class="prendas-g" style="margin-top:14px">
+      ${lista.map(p => `<article class="pc"><div class="img"><img src="${F}${p.f}" alt="${p.n}">${tag(p.e)}</div><div class="cuerpo"><h4>${p.n}</h4><div class="meta">${[p.m,'Talle '+p.t].filter(Boolean).join(' · ')}</div><div class="precio">${precio(p.p)}</div>
+        ${p.e==='falta'?'<button class="btn btn-n" style="margin-top:8px;min-height:40px;padding:8px 12px;width:100%;justify-content:center"><i class="ti ti-pencil" aria-hidden="true"></i>Completar</button>':''}</div></article>`).join('')}
+      <article class="pc" style="border-style:dashed;align-items:center;justify-content:center;min-height:240px;color:var(--texto2);text-align:center;padding:16px">${chip('ti-camera-plus','--rosa','--rosa-texto')}<b style="margin-top:10px;color:var(--texto)">Cargar otra prenda</b><span class="nota">Con la foto alcanza</span></article>
+    </div>`;
+}
+
+function inventario() {
+  const filtros = { todas:() => true, disponible:(p) => ['disponible','lista'].includes(p.e), reservada:(p) => p.e==='reservada', vendida:(p) => p.e==='vendida' };
+  const lista = PRENDAS.filter(p => p.e!=='falta').filter(filtros[filtro]);
+  return `<div class="barra"><h1><b>Inventario</b></h1><button class="btn btn-p"><i class="ti ti-message-plus" aria-hidden="true"></i>Me consultaron</button></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start">
+      <div class="card"><div class="card-h"><div><h3>Por categoría</h3><p>Cómo está repartido tu stock</p></div></div>
+        <svg viewBox="0 0 240 120" width="100%" style="max-width:300px;display:block;margin:4px auto" role="img" aria-label="Barras apiladas: mujer 11, hombre 7, niños 5">
+          <g stroke="#D3DCE6" stroke-dasharray="2 4"><line x1="0" y1="20" x2="240" y2="20"/><line x1="0" y1="55" x2="240" y2="55"/><line x1="0" y1="90" x2="240" y2="90"/></g>
+          ${[[30,[44,12,22]],[110,[26,8,14]],[190,[20,0,16]]].map(([x,h]) => { let y=100; return h.map((v,i)=>{ y-=v; return v?`<rect x="${x}" y="${y}" width="36" height="${v-2}" rx="5" fill="${['#8CC7B2','#A9ADE6','#E59BBB'][i]}"/>`:''; }).join(''); }).join('')}
+          <text x="48" y="115" text-anchor="middle" font-size="10" fill="#4F6075">Mujer</text><text x="128" y="115" text-anchor="middle" font-size="10" fill="#4F6075">Hombre</text><text x="208" y="115" text-anchor="middle" font-size="10" fill="#4F6075">Niños</text></svg>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--texto2)"><span><span class="dot" style="background:#3D6B37"></span> Disponible</span><span><span class="dot" style="background:#3F4596"></span> Reservada</span><span><span class="dot" style="background:#24548E"></span> Vendida</span></div></div>
+      <div class="card"><div class="card-h"><span class="seg" role="group" aria-label="Filtrar por estado">${[['todas','Todas'],['disponible','Disponibles'],['reservada','Reservadas'],['vendida','Vendidas']].map(([v,t]) => `<button data-filtro="${v}" aria-pressed="${filtro===v}">${t}</button>`).join('')}</span></div>
+        <table><thead><tr><th>Prenda</th><th class="solo-escritorio">Precio</th><th>Estado</th><th class="solo-escritorio">Consultas</th></tr></thead><tbody>
+        ${lista.map(p => `<tr><td><div class="prenda-cel">${img(p,36,44)}<span>${p.n}<small>${[p.m,'T. '+p.t].filter(Boolean).join(' · ')}<span class="solo-celular"> · ${precio(p.p)}</span></small></span></div></td><td class="solo-escritorio" style="font-weight:800">${precio(p.p)}</td><td>${pill(p.e)}</td><td class="solo-escritorio"><span class="pila">${CONTACTOS.slice(0,Math.min(p.c,3)).map(c=>av(c)).join('')}</span></td></tr>`).join('')}
+        </tbody></table></div>
+    </div>`;
+}
+
+function contactos() {
+  const c = CONTACTOS.find(x => x.id === contactoSel);
+  return `<div class="barra"><h1><b>Contactos</b></h1><button class="btn btn-p"><i class="ti ti-message-plus" aria-hidden="true"></i>Me consultaron</button></div>
+    <div class="solo-celular card" style="margin-bottom:14px;padding:4px 14px">${CONTACTOS.map(x => `<button class="lista-fila" data-contacto="${x.id}" style="width:100%;text-align:left">${av(x)}<span><b>${x.n}</b><br><span class="nota">@${x.u} · ${x.con} consultas</span></span><i class="ti ti-chevron-right chev" aria-hidden="true"></i></button>`).join('')}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start">
+      <div class="card" style="text-align:center"><div class="perfil-h"></div><div class="perfil-av" style="background:var(${c.col[0]});color:var(${c.col[1]})">${c.ini}</div>
+        <div style="font-size:19px;font-weight:800">${c.n} <i class="ti ti-rosette-discount-check" style="color:var(--salvia-t);font-size:18px" aria-label="Clienta frecuente"></i></div><div class="nota" style="font-size:13px">@${c.u}</div>
+        <div style="text-align:left;margin-top:14px"><div style="font-size:12.5px;font-weight:700;color:var(--texto2);margin-bottom:6px"><i class="ti ti-search" style="font-size:15px" aria-hidden="true"></i> Busca</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">${c.busca.map((b,i) => `<span class="tag" style="background:var(${['--lavanda','--niebla','--rosa'][i]});color:var(${['--lavanda-t','--niebla-t','--rosa-texto'][i]})">${b}</span>`).join('')}</div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--texto2);margin:14px 0 6px"><i class="ti ti-progress" style="font-size:15px" aria-hidden="true"></i> Historial</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>${c.con} consultas</span><b>${c.estado}</b></div><div class="barra-prog" style="margin-top:6px"><span style="width:${c.estado==='Compró'?100:c.estado==='Reservó'?66:33}%"></span></div></div>
+        <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:16px"><i class="ti ti-brand-${c.canal}" aria-hidden="true"></i>Escribir por ${c.canal==='whatsapp'?'WhatsApp':'Instagram'}</button></div>
+      <div class="card"><div class="card-h"><div><h3>Consultas</h3><p>De ${c.n}</p></div><span class="seg" role="group" aria-label="Período"><button aria-pressed="true">Abiertas</button><button aria-pressed="false">Cerradas</button></span></div>
+        <div class="feed">
+          <div class="ev"><span class="tag" style="background:var(--durazno);color:var(--durazno-t)"><i class="ti ti-hourglass" style="font-size:14px" aria-hidden="true"></i>Reservada</span><div class="ev-h" style="margin-top:8px">${img(PRENDAS[4],40,50)}<span>Vestido floral<br><span class="nota">Mango · T. S · $28.000</span></span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="pill">Retira el sábado</span><button class="btn btn-n" style="min-height:38px;padding:7px 14px">Marcar vendida</button></div></div>
+          <div class="ev"><span class="tag" style="background:var(--lavanda);color:var(--lavanda-t)"><i class="ti ti-message" style="font-size:14px" aria-hidden="true"></i>Consultó</span><div class="ev-h" style="margin-top:8px">${img(PRENDAS[0],40,50)}<span>Jean tiro alto<br><span class="nota">Levi's · T. 28 · $32.000</span></span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="pill">Hace 3 días</span><button class="btn btn-s" style="min-height:38px;padding:7px 14px">Reservar</button></div></div>
+        </div></div>
+    </div>`;
+}
+
+function mas() {
+  return `<div class="barra"><h1><b>Más</b></h1></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start">
+      <div class="card"><div style="display:flex;gap:12px;align-items:center">${chip('ti-device-mobile','--niebla','--niebla-t')}<div><h3 style="margin:0;font-size:15px">Tus datos están en este celular</h3><p class="nota" style="margin:2px 0 0;font-size:13px">23 prendas · 41 fotos · 9,8 MB</p></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;background:var(--manteca);border:1px solid #DCC39A;border-radius:14px;padding:10px 12px"><span style="font-size:13px;font-weight:700;color:#4F360A"><i class="ti ti-alert-triangle" style="font-size:16px" aria-hidden="true"></i> Sin copia hace 30 días</span><button class="btn btn-n" style="min-height:36px;padding:6px 12px">Hacer copia</button></div></div>
+      <div class="card" style="padding:6px 16px">
+        ${[['Resumen y tiempos','Ventas, consultas y minutos por prenda','ti-chart-line','--niebla','--niebla-t'],['Copia de seguridad','Guardá un archivo con todo','ti-file-download','--salvia','--salvia-t'],['Ajustes','Tema, formato de precio y texto del posteo','ti-adjustments','--lavanda','--lavanda-t'],['Probar con datos de ejemplo','Prendas y contactos inventados','ti-flask','--durazno','--durazno-t'],['Ayuda','Cómo funciona la app','ti-help-circle','--rosa','--rosa-texto']].map(([t,d,ic,bg,fg]) =>
+          `<button class="lista-fila" style="width:100%;text-align:left">${chip(ic,bg,fg)}<span><b>${t}</b><br><span class="nota" style="font-size:12.5px">${d}</span></span><i class="ti ti-chevron-right chev" aria-hidden="true"></i></button>`).join('')}</div>
+    </div>`;
+}
+
+const PANTALLAS = { inicio, tanda, inventario, contactos, mas };
+function mostrar(foco = false) {
+  seccion = (location.hash.slice(1) || 'inicio');
+  if (!PANTALLAS[seccion]) seccion = 'inicio';
+  navegacion(); contexto();
+  const m = document.getElementById('main');
+  m.innerHTML = PANTALLAS[seccion]();
+  document.title = `${SECCIONES.find(s=>s[0]===seccion)[1]} · Resale Studio (prototipo)`;
+  if (foco) m.focus();
+}
+document.addEventListener('click', (e) => {
+  const ir = e.target.closest('[data-ir]'); if (ir) { location.hash = ir.dataset.ir; return; }
+  const ct = e.target.closest('[data-contacto]'); if (ct) { contactoSel = ct.dataset.contacto; mostrar(); return; }
+  const f = e.target.closest('[data-filtro]'); if (f) { filtro = f.dataset.filtro; mostrar(); }
+});
+window.addEventListener('hashchange', () => mostrar(true));
+mostrar();
+</script>
+</body>
+</html>

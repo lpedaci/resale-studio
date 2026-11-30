@@ -68,6 +68,7 @@ async function importarCopia(page, archivo, modo = 'combinar') {
 
 const PANTALLAS = [
   ['tanda-vacia', '#/tanda'],
+  ['inicio', '#/inicio'],
   ['tanda', '#/tanda'],
   ['cargar', '#/cargar'],
   ['inventario', '#/inventario'],
@@ -214,7 +215,7 @@ const informePWA = [];
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await contexto.setOffline(true);
   await page.goto(URL_APP + '#/mas/ayuda');
-  const ok = await page.waitForSelector('h2.encabezado__titulo:has-text("Ayuda")', { timeout: 5000 }).then(() => true, () => false);
+  const ok = await page.waitForSelector('.encabezado__titulo:has-text("Ayuda")', { timeout: 5000 }).then(() => true, () => false);
   informePWA.push(ok ? 'Sin conexión: la app abre y navega desde la caché del service worker.' : 'Sin conexión: NO abrió.');
   if (!ok) falla('pwa', 'la app no abre sin conexión');
   await page.screenshot({ path: ruta(new URL('390-light-sin-conexion.png', SALIDA)) });

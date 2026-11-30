@@ -28,6 +28,36 @@ export function boton({ texto, icono: ic, variante = 'relleno', tam = 's', href,
     : `<button${attrs({ ...comunes, type: tipo })}>${interior}</button>`;
 }
 
+/**
+ * "Ver más": deja a la vista los primeros `paso` elementos visibles de una lista y agrega un botón para ver los siguientes.
+ * Respeta los filtros (los <li hidden> no cuentan). Devuelve `actualizar(reiniciar)` para llamarla después de filtrar.
+ */
+export function verMas(ul, { paso = 10, nombre = 'más' } = {}) {
+  let limite = paso;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn--tonal btn--s ver-mas';
+  ul.after(btn);
+  const visibles = () => [...ul.children].filter((li) => !li.hidden);
+  const actualizar = (reiniciar = false) => {
+    if (reiniciar) limite = paso;
+    const v = visibles();
+    v.forEach((li, i) => li.classList.toggle('recortado', i >= limite));
+    const resto = v.length - limite;
+    btn.hidden = resto <= 0;
+    btn.innerHTML = `${icono('expand_circle_down')}<span class="btn__texto">Ver ${Math.min(resto, paso)} ${esc(nombre)} más</span><span class="sr"> (quedan ${resto})</span>`;
+  };
+  btn.addEventListener('click', () => {
+    const desde = limite;
+    limite += paso;
+    actualizar();
+    // El foco pasa al primer elemento nuevo, para seguir leyendo desde ahí.
+    visibles()[desde]?.querySelector('a, button')?.focus();
+  });
+  actualizar();
+  return actualizar;
+}
+
 /** Botón de ícono con nombre accesible obligatorio. */
 export function botonIcono({ icono: ic, etiqueta, accion, variante = 'estandar', ...resto }) {
   return `<button${attrs({ type: 'button', class: `btn-icono btn-icono--${variante}`, 'aria-label': etiqueta, title: etiqueta, 'data-accion': accion, ...resto })}>${icono(ic)}</button>`;

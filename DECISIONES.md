@@ -263,3 +263,145 @@ Sin commit ni push hasta su confirmación.
 - **Pendiente de decisión:** los barrios por defecto del texto del posteo (`src/ajustes.js`) son los de la bio de la vendedora. No la nombran, pero combinados con otros datos podrían ayudar a identificarla.
 
 **Archivos:** `index.html`, `vite.config.js`, `package.json`, `package-lock.json`, `src/db.js`, `src/ajustes.js`, `src/app.js`, `src/copia.js`, `src/pantallas/mas.js`, `src/ejemplo/` (nuevo), `css/app.css`, `css/tokens.css`, `scripts/` (`generar-tokens.mjs`, `generar-iconos.mjs`, `generar-ejemplo.mjs` nuevo), `public/iconos/`, `public/ejemplo/` (nuevo), `test/` (`calibrar.mjs`, `calibracion.md`, `datos-prueba.mjs`, `verificar.mjs`, `verificar-carga.mjs`), `docs/FUENTES.md` (nuevo), `LICENSE` (nuevo), `README.md`, `.gitignore`, `DECISIONES.md`. Movidos a `privado/` (fuera del repositorio): el brief, la guía de arranque y las capturas de la vendedora.
+
+---
+
+## 2026-11-29 | Publicación en GitHub con historial limpio
+
+**Solicitado:** confirmar el armado del historial limpio y subir el proyecto al repositorio `lpedaci/resale-studio`.
+
+**Decisión:**
+- Se creó una rama sin historia con un único commit, "Resale Studio: versión inicial" (`1000827`), con los 73 archivos que no están en `.gitignore`. Se reemplazó `main` y se borró el historial anterior del disco (reflog y objetos sueltos).
+- Antes del commit se revisó que no entrara nada privado ni generado: `privado/`, las fotos de prueba, la copia de Tesseract, las capturas y los logs.
+- También se comprobó que ningún archivo ni nombre mencionara a la vendedora.
+- El repositorio remoto estaba vacío, así que la subida no pisó nada. Se comprobó que GitHub tiene el mismo commit que la copia local.
+- No se activó GitHub Pages: la demo todavía no está publicada.
+
+**Archivos:** historial de git; remoto `origin` agregado.
+
+---
+
+## 2026-11-29 | Tarjeta principal liviana en Inventario, Contactos y Más
+
+**Solicitado:** que las pantallas de Inventario, Contactos y Más tengan la estética de la pantalla principal (Tanda), con un estilo más liviano para diferenciarse de ella.
+
+**Decisión:**
+- **Componente `heroSuave`** (`src/ui/pagina.js`): la misma forma que la tarjeta de Tanda (esquinas de 32 px, contexto, título grande, detalle), con un tono suave de la familia ciruela en lugar del ciruela intenso, texto oscuro y métricas chicas en tarjetas semitransparentes.
+- **Tokens nuevos:** `hero-suave`, `on-hero-suave` y `on-hero-suave-variante`, de la paleta ciruela con croma bajo. El contraste sube con los niveles medio y alto.
+- **Inventario:** cantidad de prendas, con disponibles, reservadas, vendidas y disponibles hace más de 30 días.
+- **Contactos:** cantidad de contactos, con cuántos buscan algo, las consultas del mes y cuántos ya compraron.
+- **Más:**
+  - fecha de la última copia (o "Sin copia todavía");
+  - si el navegador protege los datos;
+  - prendas, fotos y espacio usado;
+  - botón "Hacer copia", que no aparece cuando ya se está en la copia de seguridad.
+- **Lista vacía:** en expanded, si Inventario o Contactos están vacíos, se oculta el panel de detalle y la lista ocupa todo el ancho. Antes se veían dos estados vacíos lado a lado.
+- **Verificación:** `test/verificar.mjs` (5 anchos, claro y oscuro) y `test/verificar-carga.mjs` (carga y datos de ejemplo): sin fallas. Inventario vacío a 1160 px revisado en el navegador.
+- Subido a GitHub junto con los ajustes siguientes, con la confirmación de la usuaria.
+
+**Archivos:** `scripts/generar-tokens.mjs`, `css/tokens.css`, `css/app.css`, `src/ui/pagina.js`, `src/pantallas/inventario.js`, `src/pantallas/contactos.js`, `src/pantallas/mas.js`, `DECISIONES.md`.
+
+---
+
+## 2026-11-29 | Rediseño completo: análisis de CRM, prototipo y nueva interfaz
+
+**Solicitado:**
+- Rehacer el diseño del tablero y de las pantallas a partir de un análisis del mercado actual de diseño de CRM.
+- Iconos y gráficos que comuniquen con claridad lo que muestran.
+- Evitar la monocromía sin recargar la pantalla.
+- Revisar la propuesta en un prototipo en el navegador antes de implementarla.
+
+En las iteraciones del prototipo se pidió además:
+- una paleta de azules con toques de rosa suave;
+- superficies sin blanco puro, porque el blanco intenso le provoca migraña a la usuaria;
+- un riel de navegación en el azul más oscuro;
+- una textura leve en el fondo;
+- un gráfico de consulta a venta bien planteado;
+- acentos armonizados que no se pierdan sobre el fondo azulado;
+- un ícono de navegación más liviano y con aire respecto del texto.
+
+**Decisión:**
+- **Investigación:** `docs/investigacion-diseno-crm.md`, el análisis de patrones actuales de CRM y tableros (Untitled UI, Sparrow y otros).
+- **Prototipo:** `docs/prototipo/index.html` (HTML suelto) para auditar la propuesta antes de tocar la app. Se iteró hasta su aprobación.
+- **Paleta:**
+  - primario azul `#24548E` y toque rosa `#F2A7C3` para el destino activo y los contadores;
+  - superficies "hielo azul" (`#E3E9F0` fondo, `#F2F5F9` tarjetas), sin blanco puro;
+  - riel `#0C1D33`.
+- **Familias de acento armonizadas:** disponible (aguamarina), reservada (pervinca), vendida (rosa), consultas (celeste), atención (arena) e info. Todas tienen el mismo croma bajo, texto de la misma familia y un borde de su propio color (32 % de `currentColor`) para que no se pierdan sobre el fondo. En modo oscuro se derivan de los tonos.
+- **Iconos:** Material Symbols Rounded en peso 300 (`@material-symbols/svg-300`), más finos y parejos con el texto en 500, con un espacio de aproximadamente el 20 % del alto del ícono entre ícono y etiqueta.
+- **Navegación:**
+  - menos de 600 px: barra oscura flotante abajo;
+  - desde 600 px: riel oscuro de 76 px con etiquetas y el logo RS;
+  - desde 900 px: además, un panel de contexto de 264 px con la lista de la sección (prendas de la tanda, categorías, personas, secciones de Más).
+- **Inicio (pantalla nueva, ruta inicial):**
+  - métricas del mes con tendencia contra el mes anterior;
+  - medidor punteado del avance de la tanda;
+  - gráfico de área de ventas por semana;
+  - embudo de consulta a venta con barras proporcionales y el porcentaje de cada paso;
+  - actividad reciente;
+  - prenda más consultada;
+  - aviso de coincidencia entre lo que busca un contacto y lo que hay disponible.
+- **Tanda:** medidor y filtro (Todas, Listas, Pendientes); grilla con el estado sobre la foto; aviso de copia de seguridad como tarjeta arena.
+- **Inventario:** barras apiladas por categoría; filtro por estado y buscador; filas con foto, precio, estado y quiénes consultaron; filtros por categoría y "Disponibles hace más de 30 días" desde el panel de contexto.
+- **Contactos:** ficha con avatar, qué busca, historial con barra de avance, consultas y botón para escribir por WhatsApp o Instagram (la app no envía nada sola). En el celular, la lista; desde 900 px, la lista vive en el panel de contexto.
+- **Más:** resumen del almacenamiento y la última copia; secciones con color de familia; métricas con el mismo estilo que Inicio (antes "$55000" se partía en dos líneas).
+- **Textura:** grano al 5 % sobre el fondo, invertido en modo oscuro, sin afectar el contenido.
+- **Métricas:** 2 × 2 hasta 1200 px y 4 en fila desde ahí, para que no quede una tarjeta suelta.
+- **Se retiraron:** `heroSuave`, los tokens `hero-*` y el layout de lista y detalle anterior.
+- **Verificación:**
+  - `test/verificar.mjs` (5 anchos, claro y oscuro, 15 pantallas con Inicio): sin fallas y sin avisos de axe.
+  - `test/verificar-carga.mjs`: sin fallas.
+  - El chequeo sin conexión buscaba un `h2`; el título ahora es `h1`, así que se corrigió el selector. La app abría bien sin conexión.
+  - Revisión manual en el navegador a 375, 768 y 1280 px.
+- **Pendiente de actualizar:** `docs/investigacion-diseno-crm.md` describe la primera propuesta (marfil y cereza), que se reemplazó por la paleta azul. Se le agregó una nota al principio.
+- Subido a GitHub junto con los ajustes siguientes, con la confirmación de la usuaria.
+
+**Archivos:**
+- `scripts/generar-tokens.mjs`, `scripts/generar-simbolos.mjs`, `css/tokens.css`, `css/app.css`, `index.html`
+- `src/app.js`, `src/resumen.js` (nuevo), `src/secciones-mas.js` (nuevo), `src/ui/contexto.js` (nuevo), `src/ui/iconos.js`, `src/ui/pagina.js`
+- `src/pantallas/inicio.js` (nuevo), `src/pantallas/tanda.js`, `src/pantallas/inventario.js`, `src/pantallas/contactos.js`, `src/pantallas/mas.js`
+- `test/verificar.mjs`, `docs/investigacion-diseno-crm.md`, `docs/prototipo/index.html`
+- `package.json`, `package-lock.json`, `DECISIONES.md`
+
+---
+
+## 2026-11-29 | Ajustes del rediseño: textos a lo ancho, "Ver más", logo, gráfico y conversión
+
+**Solicitado:**
+- Que títulos, subtítulos y párrafos ocupen el ancho completo siempre que se pueda.
+- Agregar "Ver más" donde haya mucha información a la vista.
+- Cambiar el logo de la marca.
+- Que el gráfico de ventas no deje espacio vacío abajo ni a lo ancho en ninguna vista.
+- Que la tarjeta "De consulta a venta" muestre más información.
+- Que la tarjeta de Tanda y la de ventas no queden estiradas con mucho blanco.
+- Que el dato "2 de 3 listas" del panel de contexto no se parta en columnas.
+- Que los íconos de estado no se vean tan oscuros.
+- Subir todo a GitHub al terminar.
+
+**Decisión:**
+- **Textos a lo ancho:** en la cabecera de los paneles, el bloque de título y subtítulo ocupa todo el ancho; si el enlace o el dato de al lado no entra, baja a otra línea en lugar de apretar el texto.
+- **"Ver más"** (`verMas` en `componentes.js`):
+  - muestra una parte de la lista y suma un botón "Ver N … más";
+  - respeta los filtros y el buscador, y pasa el foco al primer elemento nuevo;
+  - Inventario y Contactos: de a 10; panel de contexto: de a 8; consultas de una prenda o de una persona: de a 4 o 5.
+- **Logo nuevo** (`scripts/generar-iconos.mjs`): una percha cuyo gancho se cierra en una flecha circular (la prenda vuelve a circular), en azul noche sobre el rosa de la paleta. Solo formas, sin tipografía. Reemplaza al monograma "RS" en el riel, el favicon y los íconos de la PWA (incluido el maskable con zona segura).
+- **Gráfico de ventas:**
+  - el área se estira al ancho y al alto de la tarjeta, con un tope de alto para no quedar vacía; el punto y los rótulos son HTML para no deformarse;
+  - suma fechas de cada semana (una sí y una no en angosto) y tres datos: total de 8 semanas, promedio semanal y mejor semana.
+- **Conversión**, todo calculado con lo registrado, sin estimaciones:
+  - tasa del mes (consultas que terminaron en compra) con diferencia en puntos frente al mes anterior;
+  - embudo consultaron → reservaron → compraron, contado sobre las mismas consultas, para que coincida con la tasa;
+  - ticket promedio, días promedio de consulta a venta y consultas que no siguieron;
+  - resultado por canal (Instagram y WhatsApp);
+  - aviso con enlace cuando hay consultas con más de 3 días sin avanzar.
+- **Distribución de Inicio:**
+  - Tanda y ventas van en una fila de dos tarjetas de igual alto (el medidor y el texto se centran);
+  - conversión ocupa su propia fila, en dos columnas cuando hay lugar;
+  - las rejillas miran el ancho real del contenido (container queries), no el de la ventana;
+  - las métricas van de 2 × 2 hasta 1200 px.
+- **Panel de contexto:**
+  - "2 de 3 listas" va en su propia línea, debajo del título;
+  - el estado de cada prenda es una ficha suave de su familia (fondo claro, ícono de trazo fino, borde del mismo color) en lugar del ícono macizo oscuro.
+- **Verificación:** `test/verificar.mjs` (5 anchos, claro y oscuro) y `test/verificar-carga.mjs`: sin fallas ni avisos de axe. Revisión en el navegador de Inicio, Tanda, Inventario, Contactos y Más.
+
+**Archivos:** `scripts/generar-iconos.mjs`, `scripts/generar-simbolos.mjs`, `public/iconos/*`, `index.html`, `css/app.css`, `src/ui/componentes.js`, `src/ui/contexto.js`, `src/ui/iconos.js`, `src/resumen.js`, `src/pantallas/inicio.js`, `src/pantallas/inventario.js`, `src/pantallas/contactos.js`, `src/pantallas/mas.js`, `docs/investigacion-diseno-crm.md`, `DECISIONES.md`.
